@@ -1,0 +1,156 @@
+import { useMemo, useState, type FormEvent } from "react";
+import { ArrowRight, CarFront, Info, ShieldCheck } from "lucide-react";
+import { calculateMoroccoAutoCrm, type AutoClaimUsage } from "@/lib/morocco-auto-crm";
+
+type FormValues = {
+  energy: string;
+  fiscalPower: string;
+  vehicleValue: string;
+  vehicleUsage: AutoClaimUsage;
+  claimFreeMonths: string;
+  qualifiesForBonus: boolean;
+  materialClaims: string;
+  bodilyClaims: string;
+};
+
+const initialValues: FormValues = {
+  energy: "",
+  fiscalPower: "",
+  vehicleValue: "",
+  vehicleUsage: "other",
+  claimFreeMonths: "24",
+  qualifiesForBonus: false,
+  materialClaims: "0",
+  bodilyClaims: "0",
+};
+
+export default function AutoQuoteEstimator() {
+  const [values, setValues] = useState<FormValues>(initialValues);
+  const [submitted, setSubmitted] = useState(false);
+
+  const crm = useMemo(() => {
+    if (!submitted) return null;
+    return calculateMoroccoAutoCrm({
+      usage: values.vehicleUsage,
+      claimFreeMonths: Number(values.claimFreeMonths),
+      qualifiesFor24MonthBonus: values.qualifiesForBonus,
+      materialClaimsLast12Months: Number(values.materialClaims),
+      bodilyClaimsLast12Months: Number(values.bodilyClaims),
+    });
+  }, [submitted, values]);
+
+  function update<Key extends keyof FormValues>(key: Key, value: FormValues[Key]) {
+    setValues((current) => ({ ...current, [key]: value }));
+    setSubmitted(false);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitted(true);
+  }
+
+  return (
+    <section className="auto-estimator-section" id="estimer-auto" aria-labelledby="auto-estimator-title">
+      <div className="page-width">
+        <div className="auto-estimator-heading">
+          <div>
+            <span className="section-kicker">Auto · préparation de devis</span>
+            <h2 id="auto-estimator-title">Préparez votre demande en moins de 2 minutes.</h2>
+            <p>Quelques repères sur le véhicule et vos antécédents pour préparer une demande de cotation mieux renseignée.</p>
+          </div>
+          <span className="auto-estimator-time">Environ 2 minutes</span>
+        </div>
+
+        <div className="auto-estimator-alert" role="note">
+          <Info size={18} aria-hidden="true" />
+          <p><strong>Pas de prix inventé :</strong> les tarifs RC sont fixés par les assureurs et les options dépendent du contrat. Les barèmes transmis ne sont pas confirmés comme tarifs actuels. Cet outil prépare vos informations et indique un CRM indicatif; il ne calcule ni prime TTC ni devis contractuel.</p>
+        </div>
+
+        <div className="auto-estimator-layout">
+          <form className="auto-estimator-form" onSubmit={handleSubmit}>
+            <div className="auto-estimator-fields">
+              <label className="auto-estimator-control">
+                <span>Énergie <b aria-hidden="true">*</b></span>
+                <select required value={values.energy} onChange={(event) => update("energy", event.target.value)}>
+                  <option value="">Choisir l’énergie</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="Essence">Essence</option>
+                  <option value="Electrique">Électrique</option>
+                  <option value="Hybrid">Hybride</option>
+                </select>
+              </label>
+              <label className="auto-estimator-control">
+                <span>Puissance fiscale (CV) <b aria-hidden="true">*</b></span>
+                <input required type="number" inputMode="numeric" min="1" step="1" placeholder="Ex. 6" value={values.fiscalPower} onChange={(event) => update("fiscalPower", event.target.value)} />
+              </label>
+              <label className="auto-estimator-control">
+                <span>Valeur neuve approximative (DHS) <b aria-hidden="true">*</b></span>
+                <input required type="number" inputMode="decimal" min="1" step="1000" placeholder="Ex. 180 000" value={values.vehicleValue} onChange={(event) => update("vehicleValue", event.target.value)} />
+              </label>
+              <label className="auto-estimator-control">
+                <span>Usage du véhicule <b aria-hidden="true">*</b></span>
+                <select value={values.vehicleUsage} onChange={(event) => update("vehicleUsage", event.target.value as AutoClaimUsage)}>
+                  <option value="other">Usage courant (hors transport public de voyageurs)</option>
+                  <option value="passenger-transport">Transport public de voyageurs</option>
+                </select>
+              </label>
+              <label className="auto-estimator-control">
+                <span>Mois assurés sans sinistre pertinent</span>
+                <input type="number" inputMode="numeric" min="0" max="120" step="1" value={values.claimFreeMonths} onChange={(event) => update("claimFreeMonths", event.target.value)} />
+                <small>Pour le bonus indicatif : 24 mois continus, avec au plus 30 jours d’interruption.</small>
+              </label>
+              <label className="auto-estimator-control">
+                <span>Sinistres matériels pertinents · 12 derniers mois</span>
+                <input type="number" inputMode="numeric" min="0" max="20" step="1" value={values.materialClaims} onChange={(event) => update("materialClaims", event.target.value)} />
+                <small>À compter seulement si votre responsabilité peut être engagée.</small>
+              </label>
+              <label className="auto-estimator-control">
+                <span>Sinistres corporels pertinents · 12 derniers mois</span>
+                <input type="number" inputMode="numeric" min="0" max="20" step="1" value={values.bodilyClaims} onChange={(event) => update("bodilyClaims", event.target.value)} />
+                <small>Comptez chaque sinistre une seule fois, même s’il comporte des dommages matériels.</small>
+              </label>
+              <label className="auto-estimator-checkbox">
+                <input type="checkbox" checked={values.qualifiesForBonus} onChange={(event) => update("qualifiesForBonus", event.target.checked)} />
+                <span>Je confirme une couverture continue (ou interruption unique ≤ 30 jours) pendant la période sans sinistre indiquée.</span>
+              </label>
+            </div>
+            <div className="auto-estimator-submit-row">
+              <p><ShieldCheck size={16} aria-hidden="true" /> Les champs restent dans votre navigateur : rien n’est envoyé ni stocké.</p>
+              <button className="button button-orange auto-estimator-submit" type="submit"><CarFront size={17} aria-hidden="true" /> Voir mon repère CRM</button>
+            </div>
+          </form>
+
+          <aside className="auto-estimator-aside" aria-label="Informations utiles pour une demande de cotation">
+            <span className="auto-estimator-aside-icon"><ShieldCheck size={22} aria-hidden="true" /></span>
+            <span className="section-kicker">Repères fiables</span>
+            <h3>Le prix final dépend du contrat.</h3>
+            <p>La RC est tarifée par l’assureur. Les garanties complémentaires dépendent du produit, de leurs plafonds, franchises et conditions. Pour obtenir un prix ferme, demandez une cotation à l’assureur ou au courtier.</p>
+            <a className="auto-estimator-call" href="tel:+212522368182">Appeler Digiassur : (+212) 522 36 81 82</a>
+          </aside>
+        </div>
+
+        {crm && (
+          <section className="auto-estimator-results" aria-labelledby="auto-estimator-results-title" aria-live="polite">
+            <div className="auto-estimator-results-heading">
+              <div><span className="section-kicker">Résultat indicatif, à confirmer</span><h3 id="auto-estimator-results-title">Votre repère CRM</h3></div>
+              <span className="auto-estimator-result-period">Calcul local · sans envoi</span>
+            </div>
+            <div className="auto-estimator-crm-result">
+              <div className="auto-estimator-crm-value"><span>Coefficient CRM indicatif</span><strong>{crm.coefficient.toFixed(2).replace(".", ",")}</strong></div>
+              <div className="auto-estimator-crm-explanation">
+                {crm.reason === "bonus" && <p>Repère calculé à 0,90 après au moins 24 mois de couverture sans sinistre pertinent, selon la règle indiquée dans l’arrêté n°1053-06.</p>}
+                {crm.reason === "neutral" && <p>Repère neutre à 1,00 : les critères saisis ne suffisent pas à appliquer le bonus de 24 mois.</p>}
+                {crm.reason === "claims" && <p>Repère calculé à partir de 1,00 avec les majorations indicatives applicables à l’usage déclaré, sur les sinistres signalés des 12 derniers mois.</p>}
+                {crm.reason === "claims" && <p className="auto-estimator-crm-breakdown">Majoration matérielle : +{crm.materialIncrease.toFixed(2).replace(".", ",")} · corporelle : +{crm.bodilyIncrease.toFixed(2).replace(".", ",")}{crm.capApplied ? " · plafond 2,50 appliqué" : ""}</p>}
+                <p><strong>À vérifier :</strong> ce calcul pédagogique ne confirme ni la responsabilité retenue ni le coefficient de votre police. L’assureur doit valider votre historique, l’usage et le CRM applicable.</p>
+              </div>
+            </div>
+            <div className="auto-estimator-no-premium"><Info size={17} aria-hidden="true" /><p><strong>Aucune prime n’est affichée.</strong> La grille RC communiquée correspond à un barème historique; les tarifs actuels et les prix des garanties optionnelles doivent provenir d’une cotation en vigueur de l’assureur.</p></div>
+            <a className="text-link auto-estimator-report-link" href="tel:+212522368182">Appeler Digiassur pour demander une cotation <ArrowRight size={15} /></a>
+          </section>
+        )}
+        <p className="auto-estimator-source-note">Règle CRM résumée d’après l’article 19 de l’annexe I de l’arrêté n°1053-06, Bulletin officiel n°5436. <a href="/docs/regles-de-calcul-devis-auto-maroc.md">Consulter les règles et leurs sources</a>.</p>
+      </div>
+    </section>
+  );
+}

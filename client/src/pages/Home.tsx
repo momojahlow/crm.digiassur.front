@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import DigiassurFooter from "@/components/DigiassurFooter";
 import DigiassurHeader from "@/components/DigiassurHeader";
 import DigiassurHero from "@/components/DigiassurHero";
+import AutoQuoteEstimator from "@/components/AutoQuoteEstimator";
 import InsuranceExplorer from "@/components/InsuranceExplorer";
 import InsuranceSelectionGuide from "@/components/InsuranceSelectionGuide";
 import TrustSection from "@/components/TrustSection";
@@ -27,6 +28,7 @@ export default function Home() {
           <p>Véhicule et usage, statut du logement, destination, composition du foyer ou projet d’épargne : les bonnes questions dépendent de ce que vous souhaitez protéger. Commencez par choisir votre besoin.</p>
         </section>
         <InsuranceExplorer />
+        <AutoQuoteEstimator />
         <InsuranceSelectionGuide />
         <section className="simulations-section" id="simulations" aria-labelledby="simulations-title">
           <div className="page-width">
