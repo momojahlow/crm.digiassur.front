@@ -1,9 +1,15 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, CarFront, Info, ShieldCheck } from "lucide-react";
+import {
+  submitAutoQuoteDraft,
+  type AutoQuoteDraft,
+  type AutoQuoteEnergy,
+  type AutoQuoteSimulationReceipt,
+} from "@/lib/auto-quote-api";
 import { calculateMoroccoAutoCrm, type AutoClaimUsage } from "@/lib/morocco-auto-crm";
 
 type FormValues = {
-  energy: string;
+  energy: AutoQuoteEnergy | "";
   fiscalPower: string;
   vehicleValue: string;
   vehicleUsage: AutoClaimUsage;
@@ -11,6 +17,12 @@ type FormValues = {
   qualifiesForBonus: boolean;
   materialClaims: string;
   bodilyClaims: string;
+};
+
+type ContactValues = {
+  fullName: string;
+  phone: string;
+  email: string;
 };
 
 const initialValues: FormValues = {
@@ -24,9 +36,19 @@ const initialValues: FormValues = {
   bodilyClaims: "0",
 };
 
+const initialContact: ContactValues = {
+  fullName: "",
+  phone: "",
+  email: "",
+};
+
 export default function AutoQuoteEstimator() {
   const [values, setValues] = useState<FormValues>(initialValues);
+  const [contact, setContact] = useState<ContactValues>(initialContact);
   const [submitted, setSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [receipt, setReceipt] = useState<AutoQuoteSimulationReceipt | null>(null);
+  const [submissionError, setSubmissionError] = useState("");
 
   const crm = useMemo(() => {
     if (!submitted) return null;
@@ -42,11 +64,59 @@ export default function AutoQuoteEstimator() {
   function update<Key extends keyof FormValues>(key: Key, value: FormValues[Key]) {
     setValues((current) => ({ ...current, [key]: value }));
     setSubmitted(false);
+    setReceipt(null);
+    setSubmissionError("");
+  }
+
+  function updateContact<Key extends keyof ContactValues>(key: Key, value: ContactValues[Key]) {
+    setContact((current) => ({ ...current, [key]: value }));
+    setReceipt(null);
+    setSubmissionError("");
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
+    setReceipt(null);
+    setSubmissionError("");
+  }
+
+  async function handleRequestSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!crm || !values.energy) return;
+
+    setIsSending(true);
+    setSubmissionError("");
+    const draft: AutoQuoteDraft = {
+      vehicle: {
+        energy: values.energy,
+        fiscalPower: Number(values.fiscalPower),
+        estimatedNewValueDh: Number(values.vehicleValue),
+        usage: values.vehicleUsage,
+      },
+      history: {
+        claimFreeMonths: Number(values.claimFreeMonths),
+        qualifiesFor24MonthBonus: values.qualifiesForBonus,
+        materialClaimsLast12Months: Number(values.materialClaims),
+        bodilyClaimsLast12Months: Number(values.bodilyClaims),
+      },
+      crm: { coefficient: crm.coefficient, indicative: true },
+      contact: {
+        fullName: contact.fullName.trim(),
+        phone: contact.phone.trim(),
+        ...(contact.email.trim() ? { email: contact.email.trim() } : {}),
+      },
+    };
+
+    try {
+      const result = await submitAutoQuoteDraft(draft);
+      setReceipt(result);
+      setContact(initialContact);
+    } catch {
+      setSubmissionError("La simulation a échoué. Aucune donnée n’a été envoyée ni enregistrée.");
+    } finally {
+      setIsSending(false);
+    }
   }
 
   return (
@@ -71,7 +141,7 @@ export default function AutoQuoteEstimator() {
             <div className="auto-estimator-fields">
               <label className="auto-estimator-control">
                 <span>Énergie <b aria-hidden="true">*</b></span>
-                <select required value={values.energy} onChange={(event) => update("energy", event.target.value)}>
+                <select required value={values.energy} onChange={(event) => update("energy", event.target.value as FormValues["energy"])}>
                   <option value="">Choisir l’énergie</option>
                   <option value="Diesel">Diesel</option>
                   <option value="Essence">Essence</option>
@@ -147,6 +217,43 @@ export default function AutoQuoteEstimator() {
             </div>
             <div className="auto-estimator-no-premium"><Info size={17} aria-hidden="true" /><p><strong>Aucune prime n’est affichée.</strong> La grille RC communiquée correspond à un barème historique; les tarifs actuels et les prix des garanties optionnelles doivent provenir d’une cotation en vigueur de l’assureur.</p></div>
             <a className="text-link auto-estimator-report-link" href="tel:+212522368182">Appeler Digiassur pour demander une cotation <ArrowRight size={15} /></a>
+
+            <div className="auto-request-panel">
+              <span className="section-kicker">Étape finale · envoi simulé</span>
+              <h4>Préparer une demande de cotation</h4>
+              <p>Indiquez comment vous contacter. Cette version simule le futur appel API : aucun appel réseau n’est effectué et aucune donnée n’est envoyée ou enregistrée.</p>
+              {receipt ? (
+                <div className="auto-request-success" role="status" aria-live="polite">
+                  <strong>Simulation terminée — aucune demande réelle n’a été créée.</strong>
+                  <span>Référence de test : {receipt.reference}</span>
+                  <p>Votre nom et vos coordonnées ont été effacés de cette simulation.</p>
+                </div>
+              ) : (
+                <form className="auto-estimator-form auto-request-form" onSubmit={handleRequestSubmit} aria-busy={isSending}>
+                  <div className="auto-estimator-fields auto-request-fields">
+                    <label className="auto-estimator-control" htmlFor="auto-contact-name">
+                      <span>Nom et prénom <b aria-hidden="true">*</b></span>
+                      <input id="auto-contact-name" required autoComplete="name" maxLength={120} value={contact.fullName} onChange={(event) => updateContact("fullName", event.target.value)} />
+                    </label>
+                    <label className="auto-estimator-control" htmlFor="auto-contact-phone">
+                      <span>Téléphone <b aria-hidden="true">*</b></span>
+                      <input id="auto-contact-phone" required type="tel" inputMode="tel" autoComplete="tel" minLength={9} maxLength={20} pattern="[+0-9 ()-]{9,20}" title="Saisissez un numéro de téléphone valide." placeholder="Ex. 06 12 34 56 78" value={contact.phone} onChange={(event) => updateContact("phone", event.target.value)} />
+                    </label>
+                    <label className="auto-estimator-control" htmlFor="auto-contact-email">
+                      <span>E-mail (facultatif)</span>
+                      <input id="auto-contact-email" type="email" inputMode="email" autoComplete="email" maxLength={254} value={contact.email} onChange={(event) => updateContact("email", event.target.value)} />
+                    </label>
+                  </div>
+                  <div className="auto-estimator-submit-row">
+                    <p><Info size={16} aria-hidden="true" /> Simulation locale uniquement : pas de transmission, de stockage ou de suivi réel.</p>
+                    <button className="button button-orange auto-estimator-submit" type="submit" disabled={isSending}>
+                      {isSending ? "Simulation en cours…" : "Simuler l’envoi à l’API"} <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                  {submissionError && <p className="auto-request-error" role="alert">{submissionError}</p>}
+                </form>
+              )}
+            </div>
           </section>
         )}
         <p className="auto-estimator-source-note">Règle CRM résumée d’après l’article 19 de l’annexe I de l’arrêté n°1053-06, Bulletin officiel n°5436. <a href="/docs/regles-de-calcul-devis-auto-maroc.md">Consulter les règles et leurs sources</a>.</p>
