@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import DigiassurFooter from "@/components/DigiassurFooter";
 import DigiassurHeader from "@/components/DigiassurHeader";
 import TrustSection from "@/components/TrustSection";
+import { INSURANCE_COMPANIES } from "@/lib/insurance-companies";
 import "./digiassur.css";
 
 type CoverageKey = "liability" | "theftFire" | "glass" | "vehicleDamage" | "assistance";
@@ -34,6 +35,7 @@ const blankOffer = (): Offer => ({
 });
 
 const formatDhs = (amount: number) => new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 2 }).format(amount);
+const insurerName = (code: string) => INSURANCE_COMPANIES.find((company) => company.code === code)?.name ?? code;
 
 export default function AutoComparatorPage() {
   const [vehicle, setVehicle] = useState<VehicleProfile>({ make: "", model: "", year: "", use: "" });
@@ -69,7 +71,7 @@ export default function AutoComparatorPage() {
     event.preventDefault();
     if (comparedOffers.length < 2) {
       setShowResults(false);
-      setMessage("Renseignez le nom de l’assureur et la prime d’au moins deux offres pour les comparer.");
+      setMessage("Sélectionnez une compagnie d’assurance et renseignez la prime pour au moins deux offres.");
       return;
     }
     setMessage("");
@@ -118,7 +120,7 @@ export default function AutoComparatorPage() {
                 {offers.map((offer, index) => (
                   <article className="auto-offer-entry" key={index} style={{ "--offer-index": index } as React.CSSProperties}>
                     <div className="auto-offer-entry-heading"><span className="auto-offer-entry-icon"><CarFront size={19} aria-hidden="true" /></span><div><span className="section-kicker">Proposition 0{index + 1}</span><h3>Offre {String.fromCharCode(65 + index)}</h3></div></div>
-                    <label className="field-control"><span>Assureur ou nom de l’offre</span><input value={offer.provider} onChange={(event) => updateOffer(index, { provider: event.target.value })} placeholder="Ex. offre reçue par email" maxLength={60} autoComplete="off" /></label>
+                    <label className="field-control"><span>Compagnie d’assurance</span><select value={offer.provider} onChange={(event) => updateOffer(index, { provider: event.target.value })}><option value="">Sélectionner une compagnie</option>{INSURANCE_COMPANIES.map((company) => <option key={company.code} value={company.code}>{company.name} ({company.code})</option>)}</select></label>
                     <div className="auto-premium-row">
                       <label className="field-control"><span>Prime indiquée (DHS)</span><input type="number" inputMode="decimal" min="0.01" step="0.01" value={offer.amount} onChange={(event) => updateOffer(index, { amount: event.target.value })} placeholder="Ex. 2 400" /></label>
                       <label className="field-control"><span>Périodicité</span><select value={offer.period} onChange={(event) => updateOffer(index, { period: event.target.value as Offer["period"] })}><option value="year">Par an</option><option value="month">Par mois</option></select></label>
@@ -145,7 +147,7 @@ export default function AutoComparatorPage() {
                   const lowest = offer.annualCost === lowestAnnualCost;
                   return (
                     <article className={`auto-comparison-result-card${lowest ? " is-lowest" : ""}`} key={offer.index}>
-                      <div className="auto-result-card-topline"><span className="auto-result-provider">{offer.provider}</span>{lowest && <span className="auto-lowest-badge"><Check size={13} aria-hidden="true" /> Prime saisie la plus basse</span>}</div>
+                      <div className="auto-result-card-topline"><span className="auto-result-provider">{insurerName(offer.provider)}</span>{lowest && <span className="auto-lowest-badge"><Check size={13} aria-hidden="true" /> Prime saisie la plus basse</span>}</div>
                       <span className="auto-result-price">{formatDhs(offer.annualCost)} <small>DHS/an</small></span>
                       <span className="auto-result-source">Saisie : {formatDhs(Number(offer.amount))} DHS/{offer.period === "month" ? "mois" : "an"}</span>
                       <div className="auto-result-coverages"><strong>Garanties relevées</strong>{coverageOptions.map(({ key, label }) => <span key={key} className={offer.coverages[key] ? "is-listed" : "is-unverified"}>{offer.coverages[key] ? <Check size={14} /> : <span className="auto-unverified-mark">?</span>}{label}<small>{offer.coverages[key] ? "cochée" : "non vérifiée"}</small></span>)}</div>
