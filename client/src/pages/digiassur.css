@@ -497,7 +497,7 @@
     background-image: linear-gradient(180deg, rgba(23, 74, 98, 0.3) 0%, rgba(23, 74, 98, 0.72) 55%, rgba(23, 74, 98, 0.94) 100%), url('https://digiassur.ma/assets/img/rectangle-3-1.png');
   }
 }
-/* Devis preparation: the page gives a CRM reference only, never a fabricated premium. */
+/* Auto estimate: client-side indicative premiums, CRM reference and venal-value result. */
 .auto-estimator-section { padding:72px 0 76px; background:radial-gradient(circle at 92% 2%,rgba(244,132,105,.13),transparent 26%),linear-gradient(135deg,#f4f8f7 0%,#fff 55%,#f9f4ef 100%); }
 .auto-estimator-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:25px; margin-bottom:23px; }
 .auto-estimator-heading h2 { max-width:740px; margin:9px 0 7px; color:var(--blue-deep); font-family:Manrope,sans-serif; font-size:clamp(29px,3.7vw,44px); line-height:1.1; letter-spacing:-1.8px; }
@@ -633,10 +633,55 @@
 .company-reference-name { color:var(--blue-deep); font-size:11px; font-weight:700; line-height:1.4; }
 .company-reference-card code { width:fit-content; padding:3px 7px; border-radius:5px; color:#557580; background:#edf5f6; font-family:inherit; font-size:9px; font-weight:800; letter-spacing:.4px; }
 .auto-request-fields .auto-estimator-control small { color:#819399; font-size:9px; font-weight:500; line-height:1.45; }
+.auto-venal-result { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 15px; padding:15px 18px; border:1px solid #dbe8e5; border-radius:12px; background:#f3f8f6; }
+.auto-venal-result > div { display:grid; gap:5px; }
+.auto-venal-result strong { color:#174a63; font-family:Manrope,sans-serif; font-size:24px; }
+.auto-venal-result p { max-width:430px; margin:0; color:#657d83; font-size:10px; line-height:1.55; }
+.auto-quote-offers-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:17px; }
+.auto-quote-offer-card { min-width:0; padding:17px; border:1px solid #e2e9e8; border-radius:13px; background:#fff; }
+.auto-quote-offer-start { border-top:4px solid #79aeb8; }
+.auto-quote-offer-go { border-top:4px solid #e9a179; }
+.auto-quote-offer-fast { border-top:4px solid #e87558; }
+.auto-quote-offer-heading { display:grid; gap:5px; color:#244d5c; font-size:12px; font-weight:800; }
+.auto-quote-offer-heading > span:last-child { color:#829399; font-size:9px; font-weight:700; }
+.auto-quote-total { display:block; margin:13px 0 11px; color:#174a63; font-family:Manrope,sans-serif; font-size:25px; line-height:1.1; }
+.auto-quote-total small { color:#829399; font-family:'DM Sans',sans-serif; font-size:10px; }
+.auto-quote-offer-card dl { display:grid; gap:6px; margin:0; padding-top:10px; border-top:1px solid #edf1f1; }
+.auto-quote-offer-card dl > div { display:flex; justify-content:space-between; gap:8px; color:#71818a; font-size:9px; }
+.auto-quote-offer-card dd { margin:0; color:#344f5a; font-weight:700; white-space:nowrap; }
+.auto-quote-guarantees { margin:10px 0 0; color:#829399; font-size:8px; line-height:1.5; }
+.moto-quote-section { padding:67px 0; background:linear-gradient(135deg,#f5f9f8,#fff 58%,#f8f3ef); }
+.moto-quote-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:23px; }
+.moto-quote-heading h2 { margin:8px 0; color:var(--blue-deep); font-family:Manrope,sans-serif; font-size:clamp(26px,3.2vw,38px); line-height:1.12; }
+.moto-quote-heading p { margin:0; color:var(--muted); font-size:12px; }
+.moto-quote-heading-icon { width:52px; height:52px; display:grid; flex:0 0 auto; place-items:center; border-radius:15px; color:var(--orange-deep); background:#fff; box-shadow:0 5px 16px rgba(24,64,79,.08); }
+.moto-quote-layout { display:grid; grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr); gap:16px; align-items:stretch; }
+.moto-quote-controls, .moto-quote-result { padding:22px; border:1px solid #e2e9e8; border-radius:15px; background:#fff; box-shadow:0 8px 24px rgba(24,64,79,.045); }
+.moto-quote-controls { display:flex; flex-direction:column; gap:18px; }
+.moto-category-note { display:flex; align-items:flex-start; gap:7px; margin:0; color:#7b6a52; font-size:9px; line-height:1.55; }
+.moto-category-note svg { flex:0 0 auto; color:#b67845; }
+.moto-quote-total { display:grid; gap:7px; padding-bottom:16px; border-bottom:1px solid #edf1f1; }
+.moto-quote-total strong { color:#174a63; font-family:Manrope,sans-serif; font-size:clamp(27px,3vw,38px); line-height:1.1; }
+.moto-quote-total > span:last-child { color:#819197; font-size:9px; line-height:1.5; }
+.moto-quote-breakdown { display:grid; gap:0; margin:0; }
+.moto-quote-breakdown > div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #f0f3f3; font-size:10px; }
+.moto-quote-breakdown dt { color:#657b83; }
+.moto-quote-breakdown dd { margin:0; color:#315465; font-weight:800; text-align:right; white-space:nowrap; }
+.moto-quote-breakdown > div:last-child { border-bottom:0; }
+.moto-quote-disclaimer { display:flex; align-items:flex-start; gap:8px; margin:15px 0 0; color:#71818a; font-size:10px; line-height:1.6; }
+.moto-quote-disclaimer svg { flex:0 0 auto; color:#6e9d85; }
 @media (max-width:1050px) {
   .company-reference-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .auto-quote-offers-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .moto-quote-layout { grid-template-columns:1fr; }
 }
 @media (max-width:760px) {
   .company-reference-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .company-reference-card { min-height:75px; padding:11px; }
+  .auto-quote-offers-grid { grid-template-columns:1fr; }
+  .auto-venal-result { align-items:flex-start; flex-direction:column; }
+  .moto-quote-section { padding:49px 0; }
+  .moto-quote-heading { align-items:flex-start; }
+  .moto-quote-heading h2 { font-size:27px; }
+  .moto-quote-controls, .moto-quote-result { padding:17px; }
 }

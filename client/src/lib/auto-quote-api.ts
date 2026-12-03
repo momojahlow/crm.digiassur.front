@@ -1,15 +1,17 @@
 import type { AutoClaimUsage } from "@/lib/morocco-auto-crm";
 import type { InsuranceCompanyCode } from "@/lib/insurance-companies";
-
-export type AutoQuoteEnergy = "Diesel" | "Essence" | "Electrique" | "Hybrid";
+import type { AutoQuoteEnergy, InsuranceDuration } from "@/lib/morocco-insurance-quotes";
+export type { AutoQuoteEnergy } from "@/lib/morocco-insurance-quotes";
 
 export interface AutoQuoteDraft {
   vehicle: {
     energy: AutoQuoteEnergy;
     fiscalPower: number;
     estimatedNewValueDh: number;
+    dateMec?: string;
     usage: AutoClaimUsage;
   };
+  duration: InsuranceDuration;
   history: {
     claimFreeMonths: number;
     qualifiesFor24MonthBonus: boolean;

@@ -2,6 +2,8 @@ import { ArrowRight, BadgeCheck, Check, ClipboardList, FileSearch, Info, ShieldC
 import { Link, useRoute } from "wouter";
 import DigiassurFooter from "@/components/DigiassurFooter";
 import DigiassurHeader from "@/components/DigiassurHeader";
+import AutoQuoteEstimator from "@/components/AutoQuoteEstimator";
+import MotoQuoteCalculator from "@/components/MotoQuoteCalculator";
 import TrustSection from "@/components/TrustSection";
 import { getInsuranceProduct } from "@/lib/insurance-products";
 import NotFound from "@/pages/NotFound";
@@ -34,7 +36,7 @@ export default function InsuranceProductPage() {
               <h1 id="product-title">{productHeadline}</h1>
               <p>{product.description}</p>
               {product.startingPrice && <div className="product-price-block"><span>{product.startingPrice}</span><small>Prix d’appel indicatif. Vérifiez l’éligibilité, les garanties et les conditions applicables.</small></div>}
-              {product.slug === "auto" ? <div className="product-auto-actions"><Link className="button button-orange" href="/comparateur-auto">Simuler &amp; comparer les offres <ArrowRight size={16} /></Link><Link className="text-link" href="/devis/auto">Voir la démo du parcours de souscription</Link></div> : <Link className="button button-orange" href={`/devis/${product.slug}`}>Découvrir le parcours démo <ArrowRight size={16} /></Link>}
+              {product.slug === "auto" ? <div className="product-auto-actions"><Link className="button button-orange" href="#estimer-auto">Calculer les 3 offres Auto <ArrowRight size={16} /></Link><Link className="text-link" href="/comparateur-auto">Comparer les offres reçues</Link></div> : product.slug === "moto" ? <Link className="button button-orange" href="#moto-calculateur">Calculer ma prime Moto <ArrowRight size={16} /></Link> : <Link className="button button-orange" href={`/devis/${product.slug}`}>Découvrir le parcours démo <ArrowRight size={16} /></Link>}
               <span className="product-hero-disclaimer"><ShieldCheck size={15} aria-hidden="true" /> Aucune demande ni donnée personnelle n’est transmise par cette démonstration.</span>
             </div>
             <aside className="product-hero-aside" aria-label="Repères pour comparer une assurance">
@@ -69,6 +71,9 @@ export default function InsuranceProductPage() {
           </aside>
         </section>
 
+        {product.slug === "auto" && <AutoQuoteEstimator />}
+        {product.slug === "moto" && <MotoQuoteCalculator />}
+
         <section className="product-comparison" id="comparer-offres" aria-labelledby="comparison-title">
           <div className="page-width">
             <div className="section-heading"><div><span className="section-kicker">Comparer avec méthode</span><h2 id="comparison-title">Trois points à vérifier dans l’offre.</h2></div><p>Les conditions précises varient selon le produit, l’assureur et votre situation. Référez-vous aux documents contractuels.</p></div>
@@ -77,7 +82,7 @@ export default function InsuranceProductPage() {
         </section>
 
         <section className="product-simulation">
-            <div className="page-width simulation-inner"><span className="simulation-icon"><ShieldCheck size={24} /></span><div><span className="section-kicker">Démonstration locale</span><h2>{product.slug === "auto" ? "Comparez les offres reçues, à votre rythme." : "Découvrez les étapes, à votre rythme."}</h2><p>{product.slug === "auto" ? "La comparaison reprend uniquement les montants et garanties que vous saisissez." : "Ce parcours ne calcule aucun tarif, ne soumet pas de demande et ne crée pas de contrat."}</p></div><Link className="button button-orange" href={product.slug === "auto" ? "/comparateur-auto" : `/devis/${product.slug}`}>{product.slug === "auto" ? "Comparer les offres" : "Voir les étapes"} <ArrowRight size={16} /></Link></div>
+            <div className="page-width simulation-inner"><span className="simulation-icon"><ShieldCheck size={24} /></span><div><span className="section-kicker">Démonstration locale</span><h2>{product.slug === "auto" ? "Comparez les offres reçues, à votre rythme." : product.slug === "moto" ? "Estimez une prime Moto indicative." : "Découvrez les étapes, à votre rythme."}</h2><p>{product.slug === "auto" ? "La comparaison reprend uniquement les montants et garanties que vous saisissez." : product.slug === "moto" ? "Le calculateur applique les règles fournies; faites confirmer le résultat avant toute souscription." : "Ce parcours ne calcule aucun tarif, ne soumet pas de demande et ne crée pas de contrat."}</p></div><Link className="button button-orange" href={product.slug === "auto" ? "/comparateur-auto" : product.slug === "moto" ? "#moto-calculateur" : `/devis/${product.slug}`}>{product.slug === "auto" ? "Comparer les offres" : product.slug === "moto" ? "Calculer la prime" : "Voir les étapes"} <ArrowRight size={16} /></Link></div>
         </section>
         <TrustSection />
       </main>

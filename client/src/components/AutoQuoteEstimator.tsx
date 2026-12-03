@@ -8,11 +8,16 @@ import {
 } from "@/lib/auto-quote-api";
 import { calculateMoroccoAutoCrm, type AutoClaimUsage } from "@/lib/morocco-auto-crm";
 import { INSURANCE_COMPANIES, type InsuranceCompanyCode } from "@/lib/insurance-companies";
+import { calculateAutoQuotes, type InsuranceDuration } from "@/lib/morocco-insurance-quotes";
+import { calculateValeurVenale } from "@/lib/morocco-auto-venal";
 
 type FormValues = {
   energy: AutoQuoteEnergy | "";
   fiscalPower: string;
   vehicleValue: string;
+  dateMec: string;
+  crmCoefficient: string;
+  duration: InsuranceDuration;
   vehicleUsage: AutoClaimUsage;
   claimFreeMonths: string;
   qualifiesForBonus: boolean;
@@ -31,6 +36,9 @@ const initialValues: FormValues = {
   energy: "",
   fiscalPower: "",
   vehicleValue: "",
+  dateMec: "",
+  crmCoefficient: "1.00",
+  duration: "Annuelle",
   vehicleUsage: "other",
   claimFreeMonths: "24",
   qualifiesForBonus: false,
@@ -44,6 +52,8 @@ const initialContact: ContactValues = {
   email: "",
   preferredInsurerCode: "",
 };
+
+const formatDh = (value: number) => `${new Intl.NumberFormat("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} DH`;
 
 export default function AutoQuoteEstimator() {
   const [values, setValues] = useState<FormValues>(initialValues);
@@ -63,6 +73,24 @@ export default function AutoQuoteEstimator() {
       bodilyClaimsLast12Months: Number(values.bodilyClaims),
     });
   }, [submitted, values]);
+
+  const quotes = useMemo(() => {
+    if (!submitted || !values.energy) return null;
+    return calculateAutoQuotes({
+      energy: values.energy,
+      fiscalPower: Number(values.fiscalPower),
+      newValueDh: Number(values.vehicleValue),
+      crm: Number(values.crmCoefficient),
+      duration: values.duration,
+    });
+  }, [submitted, values]);
+
+  const valeurVenale = useMemo(() => {
+    if (!submitted || !values.vehicleValue) return null;
+    const value = Number(values.vehicleValue);
+    if (!Number.isFinite(value) || value <= 0) return null;
+    return calculateValeurVenale(value, values.dateMec || undefined);
+  }, [submitted, values.vehicleValue, values.dateMec]);
 
   function update<Key extends keyof FormValues>(key: Key, value: FormValues[Key]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -86,7 +114,7 @@ export default function AutoQuoteEstimator() {
 
   async function handleRequestSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!crm || !values.energy) return;
+    if (!crm || !quotes || !values.energy) return;
 
     setIsSending(true);
     setSubmissionError("");
@@ -96,14 +124,16 @@ export default function AutoQuoteEstimator() {
         fiscalPower: Number(values.fiscalPower),
         estimatedNewValueDh: Number(values.vehicleValue),
         usage: values.vehicleUsage,
+        ...(values.dateMec ? { dateMec: values.dateMec } : {}),
       },
+      duration: values.duration,
       history: {
         claimFreeMonths: Number(values.claimFreeMonths),
         qualifiesFor24MonthBonus: values.qualifiesForBonus,
         materialClaimsLast12Months: Number(values.materialClaims),
         bodilyClaimsLast12Months: Number(values.bodilyClaims),
       },
-      crm: { coefficient: crm.coefficient, indicative: true },
+      crm: { coefficient: Number(values.crmCoefficient), indicative: true },
       contact: {
         fullName: contact.fullName.trim(),
         phone: contact.phone.trim(),
@@ -129,15 +159,15 @@ export default function AutoQuoteEstimator() {
         <div className="auto-estimator-heading">
           <div>
             <span className="section-kicker">Auto · préparation de devis</span>
-            <h2 id="auto-estimator-title">Préparez votre demande en moins de 2 minutes.</h2>
-            <p>Quelques repères sur le véhicule et vos antécédents pour préparer une demande de cotation mieux renseignée.</p>
+            <h2 id="auto-estimator-title">Estimez vos trois offres Auto en moins de 2 minutes.</h2>
+            <p>Calculez un repère de prime pour Start, Go et Fast, puis préparez une demande de cotation.</p>
           </div>
           <span className="auto-estimator-time">Environ 2 minutes</span>
         </div>
 
         <div className="auto-estimator-alert" role="note">
           <Info size={18} aria-hidden="true" />
-          <p><strong>Pas de prix inventé :</strong> les tarifs RC sont fixés par les assureurs et les options dépendent du contrat. Les barèmes transmis ne sont pas confirmés comme tarifs actuels. Cet outil prépare vos informations et indique un CRM indicatif; il ne calcule ni prime TTC ni devis contractuel.</p>
+          <p><strong>Estimation indicative, non contractuelle :</strong> les montants suivent les règles de calcul transmises pour cette démonstration. Ils ne constituent pas un tarif actuel vérifié ni un devis d’assureur; faites confirmer les garanties, taxes et montants avant toute décision.</p>
         </div>
 
         <div className="auto-estimator-layout">
@@ -160,6 +190,24 @@ export default function AutoQuoteEstimator() {
               <label className="auto-estimator-control">
                 <span>Valeur neuve approximative (DHS) <b aria-hidden="true">*</b></span>
                 <input required type="number" inputMode="decimal" min="1" step="1000" placeholder="Ex. 180 000" value={values.vehicleValue} onChange={(event) => update("vehicleValue", event.target.value)} />
+              </label>
+              <label className="auto-estimator-control">
+                <span>Date de première mise en circulation</span>
+                <input type="date" value={values.dateMec} onChange={(event) => update("dateMec", event.target.value)} />
+                <small>Facultative; utilisée pour le calcul de la valeur vénale.</small>
+              </label>
+              <label className="auto-estimator-control">
+                <span>Durée du contrat</span>
+                <select value={values.duration} onChange={(event) => update("duration", event.target.value as InsuranceDuration)}>
+                  <option value="Annuelle">Annuelle (12 mois)</option>
+                  <option value="Semestrielle">Semestrielle (6 mois)</option>
+                  <option value="Trimestrielle">Trimestrielle (3 mois)</option>
+                </select>
+              </label>
+              <label className="auto-estimator-control">
+                <span>CRM à appliquer (0,50 à 1,40)</span>
+                <input required type="number" inputMode="decimal" min="0.5" max="1.4" step="0.01" value={values.crmCoefficient} onChange={(event) => update("crmCoefficient", event.target.value)} />
+                <small>Par défaut 1,00. Saisissez le coefficient figurant sur votre relevé assureur.</small>
               </label>
               <label className="auto-estimator-control">
                 <span>Usage du véhicule <b aria-hidden="true">*</b></span>
@@ -189,28 +237,46 @@ export default function AutoQuoteEstimator() {
               </label>
             </div>
             <div className="auto-estimator-submit-row">
-              <p><ShieldCheck size={16} aria-hidden="true" /> Les champs restent dans votre navigateur : rien n’est envoyé ni stocké.</p>
-              <button className="button button-orange auto-estimator-submit" type="submit"><CarFront size={17} aria-hidden="true" /> Voir mon repère CRM</button>
+              <p><ShieldCheck size={16} aria-hidden="true" /> Le calcul reste dans votre navigateur : rien n’est envoyé ni stocké.</p>
+              <button className="button button-orange auto-estimator-submit" type="submit"><CarFront size={17} aria-hidden="true" /> Calculer les 3 offres Auto</button>
             </div>
           </form>
 
           <aside className="auto-estimator-aside" aria-label="Informations utiles pour une demande de cotation">
             <span className="auto-estimator-aside-icon"><ShieldCheck size={22} aria-hidden="true" /></span>
             <span className="section-kicker">Repères fiables</span>
-            <h3>Le prix final dépend du contrat.</h3>
-            <p>La RC est tarifée par l’assureur. Les garanties complémentaires dépendent du produit, de leurs plafonds, franchises et conditions. Pour obtenir un prix ferme, demandez une cotation à l’assureur ou au courtier.</p>
+            <h3>Une estimation, pas un devis.</h3>
+            <p>Les primes affichées appliquent le barème transmis et les options Start, Go et Fast. Le tarif contractuel, les garanties, plafonds, franchises et conditions doivent être confirmés par l’assureur ou le courtier.</p>
             <a className="auto-estimator-call" href="tel:+212522368182">Appeler Digiassur : (+212) 522 36 81 82</a>
           </aside>
         </div>
 
-        {crm && (
+        {crm && quotes && (
           <section className="auto-estimator-results" aria-labelledby="auto-estimator-results-title" aria-live="polite">
             <div className="auto-estimator-results-heading">
-              <div><span className="section-kicker">Résultat indicatif, à confirmer</span><h3 id="auto-estimator-results-title">Votre repère CRM</h3></div>
+              <div><span className="section-kicker">Résultat indicatif, à confirmer</span><h3 id="auto-estimator-results-title">Vos trois primes Auto et votre repère CRM</h3></div>
               <span className="auto-estimator-result-period">Calcul local · sans envoi</span>
             </div>
+            {valeurVenale !== null && <div className="auto-venal-result"><div><span className="section-kicker">Valeur vénale calculée</span><strong>{formatDh(valeurVenale)}</strong></div><p>{values.dateMec ? "Valeur indicative après décote mensuelle composée, avec plancher à 54 %." : "Date de mise en circulation non renseignée : valeur égale à la valeur neuve."}</p></div>}
+            <div className="auto-quote-offers-grid" aria-label="Estimations des offres Start, Go et Fast">
+              {quotes.map((quote) => (
+                <article className={`auto-quote-offer-card auto-quote-offer-${quote.code}`} key={quote.code}>
+                  <div className="auto-quote-offer-heading"><span>{quote.label}</span><span>{values.duration} · CRM {quote.crm.toFixed(2).replace(".", ",")}</span></div>
+                  <strong className="auto-quote-total">{formatDh(quote.total)} <small>TTC</small></strong>
+                  <dl>
+                    <div><dt>RC nette</dt><dd>{formatDh(quote.rc)}</dd></div>
+                    <div><dt>Garanties annexes</dt><dd>{formatDh(quote.ga)}</dd></div>
+                    <div><dt>Taxe RC · 16,5 %</dt><dd>{formatDh(quote.taxeRc)}</dd></div>
+                    <div><dt>Taxe GA · 15 %</dt><dd>{formatDh(quote.taxeGa)}</dd></div>
+                    <div><dt>EVCAT</dt><dd>{formatDh(quote.evcat)}</dd></div>
+                    <div><dt>CNPAC · fixe</dt><dd>{formatDh(quote.cnpac)}</dd></div>
+                  </dl>
+                  <p className="auto-quote-guarantees">PTA {formatDh(quote.details.pta)} · Incendie/Vol/BDG {formatDh(quote.details.fireTheftGlass)} · DC {formatDh(quote.details.collision)} · TC {formatDh(quote.details.comprehensive)} par an</p>
+                </article>
+              ))}
+            </div>
             <div className="auto-estimator-crm-result">
-              <div className="auto-estimator-crm-value"><span>Coefficient CRM indicatif</span><strong>{crm.coefficient.toFixed(2).replace(".", ",")}</strong></div>
+              <div className="auto-estimator-crm-value"><span>Repère CRM calculé depuis l’historique (distinct du CRM tarifaire saisi)</span><strong>{crm.coefficient.toFixed(2).replace(".", ",")}</strong></div>
               <div className="auto-estimator-crm-explanation">
                 {crm.reason === "bonus" && <p>Repère calculé à 0,90 après au moins 24 mois de couverture sans sinistre pertinent, selon la règle indiquée dans l’arrêté n°1053-06.</p>}
                 {crm.reason === "neutral" && <p>Repère neutre à 1,00 : les critères saisis ne suffisent pas à appliquer le bonus de 24 mois.</p>}
@@ -219,7 +285,7 @@ export default function AutoQuoteEstimator() {
                 <p><strong>À vérifier :</strong> ce calcul pédagogique ne confirme ni la responsabilité retenue ni le coefficient de votre police. L’assureur doit valider votre historique, l’usage et le CRM applicable.</p>
               </div>
             </div>
-            <div className="auto-estimator-no-premium"><Info size={17} aria-hidden="true" /><p><strong>Aucune prime n’est affichée.</strong> La grille RC communiquée correspond à un barème historique; les tarifs actuels et les prix des garanties optionnelles doivent provenir d’une cotation en vigueur de l’assureur.</p></div>
+            <div className="auto-estimator-no-premium"><Info size={17} aria-hidden="true" /><p><strong>À confirmer avant souscription.</strong> Le calcul utilise la valeur neuve pour les seuils DC/TC; la valeur vénale affichée est un repère distinct. Validez le CRM, les garanties, les taxes et la prime avec un assureur.</p></div>
             <a className="text-link auto-estimator-report-link" href="tel:+212522368182">Appeler Digiassur pour demander une cotation <ArrowRight size={15} /></a>
 
             <div className="auto-request-panel">

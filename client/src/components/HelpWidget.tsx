@@ -7,11 +7,11 @@ type HelpTopic = "auto" | "quote" | "privacy" | "human";
 const answers: Record<HelpTopic, { question: string; answer: string }> = {
   auto: {
     question: "Comment obtenir une estimation Auto ?",
-    answer: "Utilisez le préparateur de devis sur l’accueil. Il résume vos informations et donne un repère CRM indicatif; il n’affiche pas de prix non confirmé.",
+    answer: "Utilisez le calculateur Auto sur l’accueil ou la page Auto. Il estime Start, Go et Fast selon les règles de cette démonstration; faites confirmer le montant et les garanties par Digiassur ou l’assureur.",
   },
   quote: {
     question: "Le montant affiché est-il un devis ferme ?",
-    answer: "Aucun prix de prime n’est calculé dans cette version. Les tarifs RC actuels et les garanties dépendent de l’assureur et du contrat. Une cotation doit être confirmée par Digiassur ou l’assureur.",
+    answer: "Le montant affiché est un repère calculé à partir des règles de cette démonstration, pas un devis ferme ni un tarif actuel vérifié. Une cotation doit être confirmée par Digiassur ou l’assureur.",
   },
   privacy: {
     question: "Mes informations sont-elles envoyées ?",

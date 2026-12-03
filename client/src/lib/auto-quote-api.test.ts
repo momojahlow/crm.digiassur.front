@@ -8,6 +8,7 @@ const sampleDraft: AutoQuoteDraft = {
     estimatedNewValueDh: 180000,
     usage: "other",
   },
+  duration: "Annuelle",
   history: {
     claimFreeMonths: 24,
     qualifiesFor24MonthBonus: true,
