@@ -36,7 +36,7 @@ export default function InsuranceProductPage() {
               <h1 id="product-title">{productHeadline}</h1>
               <p>{product.description}</p>
               {product.startingPrice && <div className="product-price-block"><span>{product.startingPrice}</span><small>Prix d’appel indicatif. Vérifiez l’éligibilité, les garanties et les conditions applicables.</small></div>}
-              {product.slug === "auto" ? <div className="product-auto-actions"><Link className="button button-orange" href="#estimer-auto">Calculer les 3 offres Auto <ArrowRight size={16} /></Link><Link className="text-link" href="/comparateur-auto">Comparer les offres reçues</Link></div> : product.slug === "moto" ? <Link className="button button-orange" href="#moto-calculateur">Calculer ma prime Moto <ArrowRight size={16} /></Link> : <Link className="button button-orange" href={`/devis/${product.slug}`}>Découvrir le parcours démo <ArrowRight size={16} /></Link>}
+              {product.slug === "auto" ? <div className="product-auto-actions"><Link className="button button-orange" href="/devis/auto">Simuler mon assurance Auto <ArrowRight size={16} /></Link><Link className="text-link" href="/comparateur-auto">Comparer les offres reçues</Link></div> : product.slug === "moto" ? <Link className="button button-orange" href="#moto-calculateur">Calculer ma prime Moto <ArrowRight size={16} /></Link> : <Link className="button button-orange" href={`/devis/${product.slug}`}>Découvrir le parcours démo <ArrowRight size={16} /></Link>}
               <span className="product-hero-disclaimer"><ShieldCheck size={15} aria-hidden="true" /> Aucune demande ni donnée personnelle n’est transmise par cette démonstration.</span>
             </div>
             <aside className="product-hero-aside" aria-label="Repères pour comparer une assurance">
@@ -66,7 +66,7 @@ export default function InsuranceProductPage() {
             <h2 id="product-prep-title">Les informations demandées en démonstration</h2>
             <p>Le formulaire d’exemple peut vous demander :</p>
             <ul>{product.detailFields.slice(0, 4).map((field) => <li key={field.name}><Check size={14} aria-hidden="true" />{field.label}</li>)}</ul>
-            <Link href={`/devis/${product.slug}`} className="text-link">Voir les étapes <ArrowRight size={15} /></Link>
+            <Link href={`/devis/${product.slug}`} className="text-link">{product.slug === "auto" ? "Simuler mon assurance Auto" : "Voir les étapes"} <ArrowRight size={16} /></Link>
             <small>Les champs illustrent le parcours et ne sont pas transmis ni enregistrés.</small>
           </aside>
         </section>

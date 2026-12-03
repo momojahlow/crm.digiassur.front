@@ -86,11 +86,11 @@ export default function AutoComparatorPage() {
         <section className="auto-comparator-hero" aria-labelledby="auto-comparator-title">
           <div className="auto-comparator-hero-photo" aria-hidden="true" />
           <div className="page-width auto-comparator-hero-inner">
-            <nav className="product-breadcrumb" aria-label="Fil d’Ariane"><Link href="/">Accueil</Link><span aria-hidden="true">/</span><Link href="/assurance/auto">Auto</Link><span aria-hidden="true">/</span><span>Simuler et comparer</span></nav>
+            <nav className="product-breadcrumb" aria-label="Fil d’Ariane"><Link href="/">Accueil</Link><span aria-hidden="true">/</span><Link href="/assurance/auto">Auto</Link><span aria-hidden="true">/</span><span>Comparer les offres</span></nav>
             <div className="auto-comparator-hero-copy">
               <span className="auto-comparator-icon"><CarFront size={25} aria-hidden="true" /></span>
               <span className="section-kicker">Votre assurance Auto, en clair</span>
-              <h1 id="auto-comparator-title">Simulez votre profil.<br /><em>Comparez vos offres.</em></h1>
+              <h1 id="auto-comparator-title">Comparez vos offres reçues<br /><em>côte à côte.</em></h1>
               <p>Rassemblez jusqu’à trois propositions reçues et comparez leurs primes et garanties sur une même page.</p>
               <div className="auto-comparator-trust"><ShieldCheck size={17} aria-hidden="true" /><span>Outil local : aucun tarif n’est généré, aucune offre n’est demandée et rien n’est transmis.</span></div>
             </div>
@@ -157,7 +157,7 @@ export default function AutoComparatorPage() {
                   );
                 })}
               </div>
-              <div className="auto-result-next-step"><span className="auto-result-next-icon"><ShieldCheck size={22} aria-hidden="true" /></span><div><strong>Avant de choisir</strong><p>Vérifiez franchises, exclusions, plafonds, dates et conditions de résiliation dans les documents contractuels.</p></div><Link className="button button-secondary" href="/devis/auto">Voir la démo du parcours Auto <ArrowRight size={15} /></Link></div>
+              <div className="auto-result-next-step"><span className="auto-result-next-icon"><ShieldCheck size={22} aria-hidden="true" /></span><div><strong>Avant de choisir</strong><p>Vérifiez franchises, exclusions, plafonds, dates et conditions de résiliation dans les documents contractuels.</p></div><Link className="button button-secondary" href="/devis/auto">Simuler mon assurance Auto <ArrowRight size={15} /></Link></div>
             </div>
           </section>
         )}
