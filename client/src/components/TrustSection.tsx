@@ -1,13 +1,5 @@
 import { HeartHandshake, Headphones, ShieldCheck } from "lucide-react";
-
-const partners = [
-  { name: "AXA", src: "https://digiassur.ma/assets/img/axa-768-1-2.svg" },
-  { name: "Allianz", src: "https://digiassur.ma/assets/img/allianz-2-1-2.svg" },
-  { name: "Sanlam", src: "https://digiassur.ma/assets/img/groupe-2798@2x.png" },
-  { name: "RMA", src: "https://digiassur.ma/assets/img/rma-1-1.svg" },
-  { name: "Assur'wi", src: "https://digiassur.ma/assets/img/group-138@2x.png" },
-  { name: "AtlantaSanad", src: "https://digiassur.ma/assets/img/rectangle-9@2x.png" },
-];
+import { INSURANCE_COMPANIES } from "@/lib/insurance-companies";
 
 const promises = [
   { title: "Des repères lisibles", text: "Comprendre garanties, limites et exclusions avant de choisir.", icon: ShieldCheck },
@@ -18,14 +10,21 @@ const promises = [
 export default function TrustSection() {
   return (
     <>
-      <section className="partners-section" aria-label="Partenaires assureurs présentés par Digiassur">
+      <section className="partners-section" aria-label="Référentiel des compagnies et organismes d’assurance communiqué par Digiassur">
         <div className="page-width">
           <div className="partners-heading">
-            <span className="section-kicker">À vos côtés</span>
-            <h2>Nos partenaires</h2>
-            <p>Les compagnies affichées par Digiassur. Le partenaire, les garanties et les conditions applicables dépendent de l’offre étudiée.</p>
+            <span className="section-kicker">Référentiel communiqué</span>
+            <h2>Compagnies & organismes référencés</h2>
+            <p>Les noms et codes ci-dessous sont ceux fournis par Digiassur. La disponibilité d’une offre Auto et le statut de partenaire sont à confirmer selon votre demande.</p>
           </div>
-          <div className="partners-row">{partners.map((partner) => <div className="partner-logo" key={partner.name}><img src={partner.src} alt={partner.name} decoding="async" loading="lazy" /></div>)}</div>
+          <div className="company-reference-grid">
+            {INSURANCE_COMPANIES.map((company) => (
+              <article className="company-reference-card" key={company.code}>
+                <span className="company-reference-name">{company.name}</span>
+                <code>{company.code}</code>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
       <section className="promise-section" aria-label="Repères pour choisir son assurance">

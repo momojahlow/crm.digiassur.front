@@ -1,4 +1,5 @@
 import type { AutoClaimUsage } from "@/lib/morocco-auto-crm";
+import type { InsuranceCompanyCode } from "@/lib/insurance-companies";
 
 export type AutoQuoteEnergy = "Diesel" | "Essence" | "Electrique" | "Hybrid";
 
@@ -19,6 +20,7 @@ export interface AutoQuoteDraft {
     coefficient: number;
     indicative: true;
   };
+  preferredInsurerCode?: InsuranceCompanyCode;
   contact: {
     fullName: string;
     phone: string;

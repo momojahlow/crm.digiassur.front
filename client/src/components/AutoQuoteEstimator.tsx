@@ -7,6 +7,7 @@ import {
   type AutoQuoteSimulationReceipt,
 } from "@/lib/auto-quote-api";
 import { calculateMoroccoAutoCrm, type AutoClaimUsage } from "@/lib/morocco-auto-crm";
+import { INSURANCE_COMPANIES, type InsuranceCompanyCode } from "@/lib/insurance-companies";
 
 type FormValues = {
   energy: AutoQuoteEnergy | "";
@@ -23,6 +24,7 @@ type ContactValues = {
   fullName: string;
   phone: string;
   email: string;
+  preferredInsurerCode: InsuranceCompanyCode | "";
 };
 
 const initialValues: FormValues = {
@@ -40,6 +42,7 @@ const initialContact: ContactValues = {
   fullName: "",
   phone: "",
   email: "",
+  preferredInsurerCode: "",
 };
 
 export default function AutoQuoteEstimator() {
@@ -106,6 +109,7 @@ export default function AutoQuoteEstimator() {
         phone: contact.phone.trim(),
         ...(contact.email.trim() ? { email: contact.email.trim() } : {}),
       },
+      ...(contact.preferredInsurerCode ? { preferredInsurerCode: contact.preferredInsurerCode } : {}),
     };
 
     try {
@@ -242,6 +246,14 @@ export default function AutoQuoteEstimator() {
                     <label className="auto-estimator-control" htmlFor="auto-contact-email">
                       <span>E-mail (facultatif)</span>
                       <input id="auto-contact-email" type="email" inputMode="email" autoComplete="email" maxLength={254} value={contact.email} onChange={(event) => updateContact("email", event.target.value)} />
+                    </label>
+                    <label className="auto-estimator-control" htmlFor="auto-preferred-insurer">
+                      <span>Compagnie souhaitée (facultatif)</span>
+                      <select id="auto-preferred-insurer" value={contact.preferredInsurerCode} onChange={(event) => updateContact("preferredInsurerCode", event.target.value as ContactValues["preferredInsurerCode"])}>
+                        <option value="">Je n’ai pas de préférence</option>
+                        {INSURANCE_COMPANIES.map((company) => <option key={company.code} value={company.code}>{company.name} ({company.code})</option>)}
+                      </select>
+                      <small>Le choix est indicatif; disponibilité et garanties sont à confirmer.</small>
                     </label>
                   </div>
                   <div className="auto-estimator-submit-row">
