@@ -3,6 +3,17 @@ export type InsuranceDuration = "Annuelle" | "Semestrielle" | "Trimestrielle";
 export type AutoOfferCode = "start" | "go" | "fast";
 export type MotoCategory = 1 | 2 | 3 | 4 | 5;
 
+export const AUTO_CRM_STEPS = [
+  { value: 0.5, label: "Bonus maximal (-50 %)" },
+  { value: 0.6, label: "Bonus -40 %" },
+  { value: 0.7, label: "Bonus -30 %" },
+  { value: 0.8, label: "Bonus -20 %" },
+  { value: 0.9, label: "Bonus -10 %" },
+  { value: 1.0, label: "Standard (Neutre)" },
+  { value: 1.2, label: "Malus (+20 %)" },
+  { value: 1.4, label: "Jeune conducteur / Malus (+40 %)" },
+] as const;
+
 export const DURATION_RATIOS: Record<InsuranceDuration, number> = {
   Annuelle: 1,
   Semestrielle: 0.54,

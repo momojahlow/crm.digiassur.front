@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateAutoQuotes, calculateAutoRcBase, calculateMotoQuote, MOTO_CATEGORIES } from "./morocco-insurance-quotes";
+import { AUTO_CRM_STEPS, calculateAutoQuotes, calculateAutoRcBase, calculateMotoQuote, MOTO_CATEGORIES } from "./morocco-insurance-quotes";
 
 describe("Calcul des trois offres Auto", () => {
   it("reproduit les trois primes du cas Auto fourni", () => {
@@ -20,6 +20,14 @@ describe("Calcul des trois offres Auto", () => {
     expect(calculateAutoRcBase("Electrique", 7)).toBe(2238);
     expect(calculateAutoRcBase("Hybrid", 9)).toBe(2429);
     expect(calculateAutoRcBase("Essence", 11)).toBe(3490);
+  });
+
+  it("offre les huit paliers CRM demandés et applique chacun à la RC de base", () => {
+    expect(AUTO_CRM_STEPS.map(({ value }) => value)).toEqual([0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.4]);
+    for (const { value } of AUTO_CRM_STEPS) {
+      const [start] = calculateAutoQuotes({ energy: "Diesel", fiscalPower: 6, newValueDh: 140000, crm: value, duration: "Annuelle" });
+      expect(start.rc).toBeCloseTo(2429 * value, 10);
+    }
   });
 
   it("applique le CRM et le ratio aux RC/GA, mais garde le CNPAC à 17 DH", () => {

@@ -8,7 +8,7 @@ import {
 } from "@/lib/auto-quote-api";
 import { calculateMoroccoAutoCrm, type AutoClaimUsage } from "@/lib/morocco-auto-crm";
 import { INSURANCE_COMPANIES, type InsuranceCompanyCode } from "@/lib/insurance-companies";
-import { calculateAutoQuotes, type InsuranceDuration } from "@/lib/morocco-insurance-quotes";
+import { AUTO_CRM_STEPS, calculateAutoQuotes, type InsuranceDuration } from "@/lib/morocco-insurance-quotes";
 import { calculateValeurVenale } from "@/lib/morocco-auto-venal";
 
 type FormValues = {
@@ -205,9 +205,11 @@ export default function AutoQuoteEstimator() {
                 </select>
               </label>
               <label className="auto-estimator-control">
-                <span>CRM à appliquer (0,50 à 1,40)</span>
-                <input required type="number" inputMode="decimal" min="0.5" max="1.4" step="0.01" value={values.crmCoefficient} onChange={(event) => update("crmCoefficient", event.target.value)} />
-                <small>Par défaut 1,00. Saisissez le coefficient figurant sur votre relevé assureur.</small>
+                <span>Malus (Coefficient CRM ACAPS)</span>
+                <select required value={values.crmCoefficient} onChange={(event) => update("crmCoefficient", event.target.value)}>
+                  {AUTO_CRM_STEPS.map(({ value, label }) => <option key={value} value={value.toFixed(2)}>{value.toFixed(2)} — {label}{value === 1 ? " (valeur par défaut)" : ""}</option>)}
+                </select>
+                <small>Ce coefficient multiplie la RC de base : RC annuelle = RC de base × CRM.</small>
               </label>
               <label className="auto-estimator-control">
                 <span>Usage du véhicule <b aria-hidden="true">*</b></span>
