@@ -16,15 +16,24 @@ const profileFields: InsuranceField[] = [
   { name: "referral", label: "Comment avez-vous connu Digiassur ?", type: "select", options: REFERRAL_OPTIONS },
 ];
 
-const formulas = [
+type FormulaOption = { id: string; title: string; text: string; guarantees?: string[] };
+
+const formulas: FormulaOption[] = [
   { id: "essentielle", title: "Essentielle", text: "Les garanties indispensables pour démarrer votre comparaison." },
   { id: "confort", title: "Confort", text: "Un équilibre de garanties pour protéger votre quotidien." },
   { id: "serenite", title: "Sérénité", text: "Une couverture renforcée à étudier avec un conseiller." },
 ];
 
+const autoFormulas: FormulaOption[] = [
+  { id: "essentielle", title: "Start · RC seule", text: "La formule Auto de base.", guarantees: ["Responsabilité civile (RC)"] },
+  { id: "confort", title: "Go · intermédiaire", text: "Une couverture intermédiaire pour votre véhicule.", guarantees: ["Responsabilité civile (RC)", "Personnes transportées (PTA)", "Incendie, vol et bris de glace", "Dommages collision (DC, palier selon la valeur du véhicule)"] },
+  { id: "serenite", title: "Fast · tous risques", text: "Une protection étendue incluant la tierce complète.", guarantees: ["Responsabilité civile (RC)", "Personnes transportées (PTA)", "Incendie, vol et bris de glace", "Tierce complète (TC, tarif selon la valeur du véhicule)"] },
+];
+
 const stepIcons = [BadgeCheck, ShieldCheck, CircleHelp, CheckCircle2];
 
 export default function InsuranceWizard({ product }: InsuranceWizardProps) {
+  const productFormulas = product.slug === "auto" ? autoFormulas : formulas;
   const stepLabels = ["Assuré", product.quoteStep, "Formule", "Confirmation"];
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<WizardValues>({ formula: "confort" });
@@ -122,20 +131,27 @@ export default function InsuranceWizard({ product }: InsuranceWizardProps) {
                   <p className="privacy-note"><ShieldCheck size={16} /> Ces réponses servent uniquement à personnaliser cette simulation locale.</p>
                 </>}
 
-                {step === 2 && <div className="formula-options" role="radiogroup" aria-label="Choisir une formule">
-                  {formulas.map((formula, index) => (
+                {step === 2 && <>
+                  <div className={`formula-options${product.slug === "auto" ? " formula-options-auto" : ""}`} role="radiogroup" aria-label="Choisir une formule">
+                    {productFormulas.map((formula, index) => (
                     <label className={`formula-option${values.formula === formula.id ? " is-selected" : ""}`} key={formula.id}>
                       <input type="radio" name="formula" value={formula.id} checked={values.formula === formula.id} onChange={() => updateValue("formula", formula.id)} />
                       <span className="formula-option-top"><span className="formula-check"><Check size={15} /></span><span className="formula-index">0{index + 1}</span></span>
-                      <strong>{formula.title}</strong><span>{formula.text}</span>
+                      <strong>{formula.title}</strong>
+                      <span className="formula-option-description">{formula.text}</span>
+                      {formula.guarantees && <ul className="formula-option-guarantees" aria-label={`Garanties incluses dans ${formula.title}`}>
+                        {formula.guarantees.map((guarantee) => <li key={guarantee}>{guarantee}</li>)}
+                      </ul>}
                     </label>
-                  ))}
-                </div>}
+                    ))}
+                  </div>
+                  {product.slug === "auto" && <p className="formula-guarantees-note">Contenu indicatif selon les barèmes transmis; garanties, plafonds et conditions à confirmer auprès de l’assureur.</p>}
+                </>}
 
                 {step === 3 && <>
                   <div className="review-grid">
                     {[
-                      ["Nom", values.lastName], ["Prénom", values.firstName], ["Email", values.email], ["Téléphone", values.phone], ["Ville", values.city], [product.quoteStep, product.detailFields.map((field) => values[field.name] ? String(values[field.name]) : "").filter(Boolean).join(" · ")], ["Formule", formulas.find((formula) => formula.id === values.formula)?.title],
+                      ["Nom", values.lastName], ["Prénom", values.firstName], ["Email", values.email], ["Téléphone", values.phone], ["Ville", values.city], [product.quoteStep, product.detailFields.map((field) => values[field.name] ? String(values[field.name]) : "").filter(Boolean).join(" · ")], ["Formule", productFormulas.find((formula) => formula.id === values.formula)?.title],
                     ].map(([label, value]) => <div className="review-item" key={String(label)}><span>{label}</span><strong>{String(value || "—")}</strong></div>)}
                   </div>
                   <label className="consent-row final-consent">

@@ -34,7 +34,6 @@ export const INSURANCES: InsuranceProduct[] = [
   {
     slug: "auto", name: "Auto", navName: "Auto", headline: "Assurer votre voiture à partir de 153 DHS TTC/Mois", description: "Recevez votre attestation à domicile ou au bureau. Comparez les garanties et avancez avec un accompagnement clair.", shortDescription: "Prenez la route sereinement.", icon: CarFront, startingPrice: "À partir de 153 DHS TTC/Mois", quoteStep: "Véhicule", coverTitle: "Votre voiture, vos trajets, votre tranquillité.", coverPoints: ["Des formules faciles à comparer", "Une assistance selon vos besoins", "Un accompagnement en cas d’imprévu"], detailFields: [
       { name: "vehicleMake", label: "Marque du véhicule", placeholder: "Ex. Dacia", type: "text", required: true },
-      { name: "vehicleModel", label: "Modèle", placeholder: "Ex. Sandero", type: "text", required: true },
       { name: "vehicleYear", label: "Année de mise en circulation", placeholder: "2022", type: "number", min: 1980, max: 2026, required: true },
       { name: "vehicleUse", label: "Usage du véhicule", type: "select", required: true, options: ["Privé", "Professionnel", "Mixte"] },
     ] },

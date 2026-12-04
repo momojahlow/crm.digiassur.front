@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { Calculator, Info, ShieldCheck } from "lucide-react";
-import { calculateMotoQuote, MOTO_CATEGORIES, type InsuranceDuration, type MotoCategory } from "@/lib/morocco-insurance-quotes";
+import { AUTO_CRM_STEPS, calculateMotoQuote, MOTO_CATEGORIES, type InsuranceDuration, type MotoCategory } from "@/lib/morocco-insurance-quotes";
 
 const formatDh = (value: number) => `${new Intl.NumberFormat("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} DH`;
 
 export default function MotoQuoteCalculator() {
   const [category, setCategory] = useState<MotoCategory>(3);
   const [duration, setDuration] = useState<InsuranceDuration>("Annuelle");
-  const quote = useMemo(() => calculateMotoQuote(category, duration), [category, duration]);
+  const [crmCoefficient, setCrmCoefficient] = useState(1);
+  const quote = useMemo(() => calculateMotoQuote(category, duration, crmCoefficient), [category, duration, crmCoefficient]);
   const categoryLabel = MOTO_CATEGORIES.find((item) => item.code === category)?.description ?? "";
 
   return (
@@ -31,6 +32,13 @@ export default function MotoQuoteCalculator() {
               </select>
               <small>Utilisez la catégorie correspondant aux documents de votre véhicule.</small>
             </label>
+            <label className="auto-estimator-control" htmlFor="moto-crm">
+              <span>Malus (coefficient CRM ACAPS)</span>
+              <select id="moto-crm" value={crmCoefficient.toFixed(2)} onChange={(event) => setCrmCoefficient(Number(event.target.value))}>
+                {AUTO_CRM_STEPS.map(({ value, label }) => <option key={value} value={value.toFixed(2)}>{value.toFixed(2)} — {label}{value === 1 ? " (valeur par défaut)" : ""}</option>)}
+              </select>
+              <small>Le CRM multiplie la RC de base avant durée et taxes; 1,00 est le taux neutre.</small>
+            </label>
             <label className="auto-estimator-control" htmlFor="moto-duration">
               <span>Durée du contrat</span>
               <select id="moto-duration" value={duration} onChange={(event) => setDuration(event.target.value as InsuranceDuration)}>
@@ -46,10 +54,12 @@ export default function MotoQuoteCalculator() {
             <div className="moto-quote-total">
               <span className="section-kicker">Prime Moto TTC indicative</span>
               <strong>{formatDh(quote.total)}</strong>
-              <span>Catégorie {quote.category} · {duration.toLowerCase()} · {categoryLabel}</span>
+              <span>Catégorie {quote.category} · {duration.toLowerCase()} · CRM {quote.crm.toFixed(2).replace(".", ",")} · {categoryLabel}</span>
             </div>
             <dl className="moto-quote-breakdown">
-              <div><dt>Responsabilité civile annuelle</dt><dd>{formatDh(quote.rcAnnual)}</dd></div>
+              <div><dt>RC annuelle de base</dt><dd>{formatDh(quote.rcAnnual)}</dd></div>
+              <div><dt>CRM appliqué à la RC</dt><dd>× {quote.crm.toFixed(2).replace(".", ",")}</dd></div>
+              <div><dt>RC annuelle après CRM</dt><dd>{formatDh(quote.rcAnnualAfterCrm)}</dd></div>
               <div><dt>Coefficient de durée</dt><dd>× {quote.durationRatio.toFixed(2).replace(".", ",")}</dd></div>
               <div><dt>RC nette proratisée</dt><dd>{formatDh(quote.rcNet)}</dd></div>
               <div><dt>Défense &amp; Recours</dt><dd>Incluse · 0,00 DH</dd></div>

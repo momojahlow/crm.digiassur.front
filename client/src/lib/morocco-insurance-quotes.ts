@@ -150,6 +150,8 @@ export function calculateAutoQuotes(input: AutoQuoteInput): AutoQuoteResult[] {
 export type MotoQuoteResult = {
   category: MotoCategory;
   rcAnnual: number;
+  crm: number;
+  rcAnnualAfterCrm: number;
   durationRatio: number;
   rcNet: number;
   defenseRecourse: 0;
@@ -159,20 +161,26 @@ export type MotoQuoteResult = {
   total: number;
 };
 
-export function calculateMotoQuote(category: MotoCategory, duration: InsuranceDuration): MotoQuoteResult {
+export function calculateMotoQuote(category: MotoCategory, duration: InsuranceDuration, crm = 1): MotoQuoteResult {
   const rcAnnual = MOTO_RC_BY_CATEGORY[category];
   const durationRatio = DURATION_RATIOS[duration];
   if (rcAnnual === undefined || durationRatio === undefined) {
     throw new RangeError("La catégorie ou la durée sélectionnée n’est pas valide.");
   }
+  if (!Number.isFinite(crm) || crm < 0.5 || crm > 1.4) {
+    throw new RangeError("Le CRM doit être compris entre 0,50 et 1,40.");
+  }
 
-  const rcNet = roundMoney(rcAnnual * durationRatio);
+  const rcAnnualAfterCrm = roundMoney(rcAnnual * crm);
+  const rcNet = roundMoney(rcAnnualAfterCrm * durationRatio);
   const taxeRc = roundMoney(rcNet * 0.165);
   const evcat = roundMoney(rcNet * 0.045);
   const cnpac = 17 as const;
   return {
     category,
     rcAnnual,
+    crm,
+    rcAnnualAfterCrm,
     durationRatio,
     rcNet,
     defenseRecourse: 0,

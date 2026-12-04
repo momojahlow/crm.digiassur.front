@@ -58,12 +58,25 @@ describe("Calcul des trois offres Auto", () => {
 describe("Calcul du devis Moto RC + Défense & Recours", () => {
   it("reproduit le cas Moto catégorie 3 fourni, avec arrondi de chaque taxe", () => {
     const result = calculateMotoQuote(3, "Annuelle");
+    expect(result.crm).toBe(1);
     expect(result.rcNet).toBe(1581);
+    expect(result.rcAnnualAfterCrm).toBe(1581);
     expect(result.taxeRc).toBe(260.87);
     expect(result.evcat).toBe(71.15);
     expect(result.cnpac).toBe(17);
     expect(result.defenseRecourse).toBe(0);
     expect(result.total).toBe(1930.02);
+  });
+
+  it("applique le CRM à la RC annuelle avant les taxes", () => {
+    const result = calculateMotoQuote(3, "Annuelle", 0.5);
+    expect(result.rcAnnual).toBe(1581);
+    expect(result.crm).toBe(0.5);
+    expect(result.rcAnnualAfterCrm).toBe(790.5);
+    expect(result.rcNet).toBe(790.5);
+    expect(result.taxeRc).toBe(130.43);
+    expect(result.evcat).toBe(35.57);
+    expect(result.total).toBe(973.5);
   });
 
   it("couvre les cinq catégories et garde le timbre non proratisé", () => {
@@ -72,5 +85,9 @@ describe("Calcul du devis Moto RC + Défense & Recours", () => {
     expect(halfYear.rcNet).toBe(853.74);
     expect(halfYear.cnpac).toBe(17);
     expect(halfYear.total).toBe(1050.03);
+  });
+
+  it("rejette un coefficient CRM hors de la plage autorisée", () => {
+    expect(() => calculateMotoQuote(3, "Annuelle", 1.41)).toThrow(RangeError);
   });
 });

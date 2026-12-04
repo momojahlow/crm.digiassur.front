@@ -685,3 +685,11 @@
   .moto-quote-heading h2 { font-size:27px; }
   .moto-quote-controls, .moto-quote-result { padding:17px; }
 }
+
+
+/* Garanties affichées dans les formules Auto du wizard. */
+.formula-options-auto .formula-option-top { margin-bottom: 12px; }
+.formula-option-description { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.formula-option-guarantees { display: grid; gap: 5px; margin: 11px 0 0; padding-left: 16px; color: var(--muted); font-size: 10px; line-height: 1.4; text-align: left; }
+.formula-option-guarantees li::marker { color: var(--orange); }
+.formula-guarantees-note { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
