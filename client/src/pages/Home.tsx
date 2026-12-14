@@ -16,6 +16,12 @@ const demonstrations = [
   { slug: "voyage", title: "Voyage", text: "Explorez les étapes liées à la destination, aux dates et aux voyageurs.", icon: Plane },
 ] as const;
 
+const comparisonChecks = [
+  { number: "01", title: "Garanties et exclusions", text: "Que couvre l’offre — et dans quels cas ne s’applique-t-elle pas ?" },
+  { number: "02", title: "Franchise et plafonds", text: "Que peut-il rester à votre charge, et jusqu’à quel montant êtes-vous indemnisé ?" },
+  { number: "03", title: "Coût total", text: "Quel montant payez-vous, à quelle fréquence et pour quels services ?" },
+];
+
 export default function Home() {
   return (
     <div className="digiassur-site home-page">
@@ -23,9 +29,33 @@ export default function Home() {
       <main>
         <DigiassurHero />
         <section className="home-intro page-width" aria-labelledby="home-intro-title">
-          <span className="section-kicker">Digiassur · Courtier digital à Casablanca</span>
-          <h2 id="home-intro-title">Faire le point sur votre besoin,<br /><em>avant de choisir vos garanties.</em></h2>
-          <p>Véhicule et usage, statut du logement, destination, composition du foyer ou projet d’épargne : les bonnes questions dépendent de ce que vous souhaitez protéger. Commencez par choisir votre besoin.</p>
+          <div className="home-intro-copy">
+            <span className="section-kicker">Des repères avant de choisir</span>
+            <h2 id="home-intro-title">Les bons réflexes pour comparer.</h2>
+            <p>Ne regardez pas seulement le prix : vérifiez ce qui est couvert, ce qui peut rester à votre charge et le coût total du contrat.</p>
+          </div>
+          <aside className="home-intro-checklist" aria-labelledby="home-intro-checklist-title">
+            <div className="home-intro-card-heading">
+              <span className="home-intro-card-mark"><ShieldCheck size={21} aria-hidden="true" /></span>
+              <div><span className="home-intro-card-kicker">Votre mini-checklist</span><h3 id="home-intro-checklist-title">3 points à vérifier</h3></div>
+              <span className="home-intro-card-count">AVANT DE CHOISIR</span>
+            </div>
+            <ol className="home-intro-checks">
+              {comparisonChecks.map(({ number, title, text }) => (
+                <li key={number}>
+                  <span className="home-intro-check-number">{number}</span>
+                  <div><h4>{title}</h4><p>{text}</p></div>
+                  <ShieldCheck size={17} aria-hidden="true" />
+                </li>
+              ))}
+            </ol>
+            <div className="home-intro-auto">
+              <span className="home-intro-auto-icon"><CarFront size={19} aria-hidden="true" /></span>
+              <div><strong>Vous avez déjà des offres Auto ?</strong><p>Comparez jusqu’à trois propositions reçues.</p></div>
+              <Link href="/comparateur-auto" className="home-intro-auto-link">Comparer mes offres <ArrowRight size={15} aria-hidden="true" /></Link>
+            </div>
+            <p className="home-intro-note">Les conditions écrites dans chaque contrat restent la référence.</p>
+          </aside>
         </section>
         <InsuranceExplorer />
         <AutoQuoteEstimator />
