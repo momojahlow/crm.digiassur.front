@@ -1,6 +1,9 @@
 # Exigences produit — formulaires de devis
 
 - Dans tous les formulaires de devis, demander le numéro de téléphone du prospect et le garder obligatoire; ne pas le supprimer ni le rendre facultatif.
+- L’adresse e-mail est facultative tant qu’aucun envoi réel n’est effectué; si elle est renseignée, la valider.
+- Ne pas demander une ville dans le profil commun; demander une localisation seulement lorsqu’elle décrit le risque assuré, par exemple la ville du logement en Habitation.
+- Conserver le consentement requis au début du parcours et la confirmation de démonstration à l’étape finale.
 
 ## CRM dans les devis Auto et Moto
 

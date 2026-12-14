@@ -9,9 +9,8 @@ type InsuranceWizardProps = { product: InsuranceProduct };
 const profileFields: InsuranceField[] = [
   { name: "lastName", label: "Nom", placeholder: "Votre nom", type: "text", required: true },
   { name: "firstName", label: "Prénom", placeholder: "Votre prénom", type: "text", required: true },
-  { name: "email", label: "Email", placeholder: "nom@exemple.ma", type: "email", required: true },
+  { name: "email", label: "Email (facultatif)", placeholder: "nom@exemple.ma", type: "email" },
   { name: "phone", label: "Téléphone", placeholder: "+212 6 00 00 00 00", type: "tel", required: true },
-  { name: "city", label: "Ville", placeholder: "Ex. Casablanca", type: "text", required: true },
 ];
 
 type FormulaOption = { id: string; title: string; text: string; guarantees?: string[] };
@@ -161,7 +160,7 @@ export default function InsuranceWizard({ product }: InsuranceWizardProps) {
                 {step === 3 && <>
                   <div className="review-grid">
                     {[
-                      ["Nom", values.lastName], ["Prénom", values.firstName], ["Email", values.email], ["Téléphone", values.phone], ["Ville", values.city], [product.quoteStep, detailSummary], ["Formule", productFormulas.find((formula) => formula.id === values.formula)?.title],
+                      ["Nom", values.lastName], ["Prénom", values.firstName], ["Email", values.email], ["Téléphone", values.phone], [product.quoteStep, detailSummary], ["Formule", productFormulas.find((formula) => formula.id === values.formula)?.title],
                     ].map(([label, value]) => <div className="review-item" key={String(label)}><span>{label}</span><strong>{String(value || "—")}</strong></div>)}
                   </div>
                   <label className="consent-row final-consent">
