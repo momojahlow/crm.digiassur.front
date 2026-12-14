@@ -106,8 +106,6 @@ export const INSURANCES: InsuranceProduct[] = [
     ] },
 ];
 
-export const REFERRAL_OPTIONS = ["Bannière publicitaire", "Google", "Facebook", "Instagram", "LinkedIn", "Bouche à oreille", "Autre"];
-
 export function getInsuranceProduct(slug?: string) {
   return INSURANCES.find((product) => product.slug === slug);
 }

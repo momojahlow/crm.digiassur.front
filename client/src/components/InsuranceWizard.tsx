@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, CheckCircle2, CircleHelp, RotateCcw, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { InsuranceField, InsuranceProduct } from "@/lib/insurance-products";
-import { REFERRAL_OPTIONS } from "@/lib/insurance-products";
 
 type WizardValues = Record<string, string | boolean>;
 
@@ -13,7 +12,6 @@ const profileFields: InsuranceField[] = [
   { name: "email", label: "Email", placeholder: "nom@exemple.ma", type: "email", required: true },
   { name: "phone", label: "Téléphone", placeholder: "+212 6 00 00 00 00", type: "tel", required: true },
   { name: "city", label: "Ville", placeholder: "Ex. Casablanca", type: "text", required: true },
-  { name: "referral", label: "Comment avez-vous connu Digiassur ?", type: "select", options: REFERRAL_OPTIONS },
 ];
 
 type FormulaOption = { id: string; title: string; text: string; guarantees?: string[] };
