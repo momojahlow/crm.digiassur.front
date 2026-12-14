@@ -35,8 +35,15 @@ const stepIcons = [BadgeCheck, ShieldCheck, CircleHelp, CheckCircle2];
 export default function InsuranceWizard({ product }: InsuranceWizardProps) {
   const productFormulas = product.slug === "auto" ? autoFormulas : formulas;
   const stepLabels = ["Assuré", product.quoteStep, "Formule", "Confirmation"];
+  const defaultValues = (): WizardValues => {
+    const defaults: WizardValues = { formula: "confort" };
+    for (const field of product.detailFields) {
+      if (field.defaultValue !== undefined) defaults[field.name] = field.defaultValue;
+    }
+    return defaults;
+  };
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState<WizardValues>({ formula: "confort" });
+  const [values, setValues] = useState<WizardValues>(defaultValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmed, setConfirmed] = useState(false);
 
@@ -73,7 +80,7 @@ export default function InsuranceWizard({ product }: InsuranceWizardProps) {
   };
 
   const reset = () => {
-    setValues({ formula: "confort" });
+    setValues(defaultValues());
     setErrors({});
     setStep(0);
     setConfirmed(false);
@@ -85,6 +92,11 @@ export default function InsuranceWizard({ product }: InsuranceWizardProps) {
   };
 
   const title = step === 0 ? "Renseignez vos informations afin de recevoir votre devis" : step === 1 ? `Parlez-nous de votre ${product.slug === "habitation" ? "logement" : product.slug === "voyage" ? "voyage" : product.name.toLowerCase()}` : step === 2 ? "Choisissez la formule à explorer" : "Vérifiez les informations de votre simulation";
+  const detailSummary = product.detailFields.map((field) => {
+    const value = values[field.name];
+    const displayValue = value === undefined ? "" : field.optionLabels?.[String(value)] ?? String(value);
+    return value === undefined || value === "" ? "" : `${field.label} : ${displayValue}`;
+  }).filter(Boolean).join(" · ");
 
   return (
     <section className="wizard-section" aria-labelledby="wizard-title">
@@ -151,7 +163,7 @@ export default function InsuranceWizard({ product }: InsuranceWizardProps) {
                 {step === 3 && <>
                   <div className="review-grid">
                     {[
-                      ["Nom", values.lastName], ["Prénom", values.firstName], ["Email", values.email], ["Téléphone", values.phone], ["Ville", values.city], [product.quoteStep, product.detailFields.map((field) => values[field.name] ? String(values[field.name]) : "").filter(Boolean).join(" · ")], ["Formule", productFormulas.find((formula) => formula.id === values.formula)?.title],
+                      ["Nom", values.lastName], ["Prénom", values.firstName], ["Email", values.email], ["Téléphone", values.phone], ["Ville", values.city], [product.quoteStep, detailSummary], ["Formule", productFormulas.find((formula) => formula.id === values.formula)?.title],
                     ].map(([label, value]) => <div className="review-item" key={String(label)}><span>{label}</span><strong>{String(value || "—")}</strong></div>)}
                   </div>
                   <label className="consent-row final-consent">
@@ -203,7 +215,7 @@ function FieldControl({ field, value, error, onChange }: { field: InsuranceField
       <label htmlFor={id}>{field.label}{field.required && <span className="required-star">*</span>}</label>
       {field.type === "select" ? (
         <select {...commonProps} value={String(value ?? "")} onChange={(event) => onChange(field.name, event.target.value)}>
-          <option value="">Choisir une réponse</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
+          <option value="">Choisir une réponse</option>{field.options?.map((option) => <option key={option} value={option}>{field.optionLabels?.[option] ?? option}</option>)}
         </select>
       ) : (
         <input {...commonProps} type={field.type} value={String(value ?? "")} placeholder={field.placeholder} min={field.min} max={field.max} onChange={(event) => onChange(field.name, event.target.value)} />

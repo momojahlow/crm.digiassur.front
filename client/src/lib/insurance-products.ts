@@ -1,5 +1,6 @@
 import { Activity, Bike, CarFront, Dumbbell, HeartPulse, House, PiggyBank, Plane } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { AUTO_CRM_STEPS } from "./morocco-insurance-quotes";
 
 export type InsuranceSlug = "auto" | "moto" | "accident" | "habitation" | "voyage" | "sante" | "epargne" | "loisir";
 export type InsuranceFieldType = "text" | "email" | "tel" | "number" | "date" | "select";
@@ -11,6 +12,8 @@ export type InsuranceField = {
   type: InsuranceFieldType;
   required?: boolean;
   options?: string[];
+  optionLabels?: Record<string, string>;
+  defaultValue?: string;
   min?: number;
   max?: number;
 };
@@ -30,12 +33,25 @@ export type InsuranceProduct = {
   detailFields: InsuranceField[];
 };
 
+const crmField: InsuranceField = {
+  name: "taux_crm",
+  label: "Taux CRM (coefficient bonus-malus)",
+  type: "select",
+  required: true,
+  defaultValue: "1.00",
+  options: AUTO_CRM_STEPS.map(({ value }) => value.toFixed(2)),
+  optionLabels: Object.fromEntries(AUTO_CRM_STEPS.map(({ value, label }) => [
+    value.toFixed(2), `${value.toFixed(2)} — ${label}${value === 1 ? " (valeur par défaut)" : ""}`,
+  ])),
+};
+
 export const INSURANCES: InsuranceProduct[] = [
   {
     slug: "auto", name: "Auto", navName: "Auto", headline: "Assurer votre voiture à partir de 153 DHS TTC/Mois", description: "Recevez votre attestation à domicile ou au bureau. Comparez les garanties et avancez avec un accompagnement clair.", shortDescription: "Prenez la route sereinement.", icon: CarFront, startingPrice: "À partir de 153 DHS TTC/Mois", quoteStep: "Véhicule", coverTitle: "Votre voiture, vos trajets, votre tranquillité.", coverPoints: ["Des formules faciles à comparer", "Une assistance selon vos besoins", "Un accompagnement en cas d’imprévu"], detailFields: [
       { name: "vehicleMake", label: "Marque du véhicule", placeholder: "Ex. Dacia", type: "text", required: true },
       { name: "vehicleYear", label: "Année de mise en circulation", placeholder: "2022", type: "number", min: 1980, max: 2026, required: true },
       { name: "vehicleUse", label: "Usage du véhicule", type: "select", required: true, options: ["Privé", "Professionnel", "Mixte"] },
+      crmField,
     ] },
   {
     slug: "moto", name: "Moto", navName: "Moto", headline: "Votre moto bien protégée, l’esprit libre.", description: "Une protection pensée pour vos trajets et votre deux-roues, avec un parcours simple et des informations lisibles.", shortDescription: "Roulez avec plus de sérénité.", icon: Bike, quoteStep: "Moto", coverTitle: "Une couverture adaptée à votre moto.", coverPoints: ["Des garanties à comparer clairement", "Un parcours guidé en quelques étapes", "Un accompagnement humain"], detailFields: [
@@ -44,6 +60,7 @@ export const INSURANCES: InsuranceProduct[] = [
       { name: "engineSize", label: "Cylindrée (cm³)", placeholder: "Ex. 125", type: "number", min: 50, max: 2500, required: true },
       { name: "vehicleYear", label: "Année de mise en circulation", placeholder: "2022", type: "number", min: 1980, max: 2026, required: true },
       { name: "vehicleUse", label: "Usage de la moto", type: "select", required: true, options: ["Privé", "Professionnel", "Mixte"] },
+      crmField,
     ] },
   {
     slug: "accident", name: "Accident", navName: "Accident", headline: "Protégez l’essentiel face aux imprévus.", description: "Des garanties pour vous accompagner après un accident et vous aider à faire face aux conséquences du quotidien.", shortDescription: "Un appui lorsque la vie change de rythme.", icon: Activity, quoteStep: "Garanties", coverTitle: "Une protection qui pense aussi à l’après.", coverPoints: ["Des garanties à la carte", "Des réponses plus lisibles", "Un soutien au fil des démarches"], detailFields: [
