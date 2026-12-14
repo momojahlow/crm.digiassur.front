@@ -1,4 +1,8 @@
-# Exigence produit — CRM dans les devis Auto et Moto
+# Exigences produit — formulaires de devis
+
+- Dans tous les formulaires de devis, demander le numéro de téléphone du prospect et le garder obligatoire; ne pas le supprimer ni le rendre facultatif.
+
+## CRM dans les devis Auto et Moto
 
 - Sur `/devis/auto` et `/devis/moto`, demander un champ select requis nommé exactement `taux_crm`, correspondant au coefficient de bonus-malus.
 - Proposer les valeurs `0.50`, `0.60`, `0.70`, `0.80`, `0.90`, `1.00`, `1.20` et `1.40`, avec leurs libellés de bonus/malus; sélectionner `1.00` par défaut.
